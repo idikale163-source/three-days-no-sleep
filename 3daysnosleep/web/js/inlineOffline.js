@@ -1825,6 +1825,12 @@
         });
       }
 
+      if(memories && memories.length > 0 && window.cbyd21_VectorMemory){
+        var _ioQuery = cbyd21_VectorMemory.extractQueryFromChat(chat);
+        var _ioVec = await cbyd21_VectorMemory.selectMemoriesForPrompt(ch.id, 'offline', _ioQuery, memories);
+        if(_ioVec && Array.isArray(_ioVec.memories)) memories = _ioVec.memories;
+      }
+
       if(memories && memories.length > 0){
         sp.push('[角色记忆]\n' + memories.map(function(m){
           return m.content;

@@ -1,5 +1,5 @@
 // 缓存版本
-const CACHE_NAME = 'stm-v484-iconv2';
+const CACHE_NAME = 'stm-v486-workspace';
 
 // 需要缓存的静态文件
 const URLS_TO_CACHE = [
@@ -11,6 +11,7 @@ const URLS_TO_CACHE = [
   './css/fate.css',
   './css/match.css',
   './css/htmlPreview.css',
+  './css/workspace.css',
   './css/moments.css',
   './css/group.css',
   './css/games.css',
@@ -25,11 +26,13 @@ const URLS_TO_CACHE = [
   './js/regex.js',
   './js/call.js',
   './js/memory.js',
+  './js/vectorMemory.js',
   './js/offline.js',
   './js/fate.js',
   './js/match.js',
   './js/worldbook.js',
   './js/htmlPreview.js',
+  './js/workspace.js',
   './js/moments.js',
   './js/group.js',
   './js/autoMessage.js',

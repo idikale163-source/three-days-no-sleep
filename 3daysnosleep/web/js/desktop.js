@@ -655,6 +655,7 @@ function updateDesktopTime() {
     // 电脑端：普通鼠标按住桌面空白处左右拖动切页
     // 只在 fine pointer 设备启用，不影响安卓/iOS触摸滑动。
     pages.addEventListener('mousedown', function(e){
+      if(document.body.classList.contains('desktop-icon-dragging')) return;
       if(!isFinePointer())return;
       if(e.button !== 0)return;
 
@@ -827,6 +828,7 @@ function updateDesktopTime() {
     }, { passive:true });
 
     pages.addEventListener('touchstart', function(e){
+      if(document.body.classList.contains('desktop-icon-dragging')) return;
       if(!e.touches || !e.touches.length)return;
 
       dragging = true;
@@ -1877,7 +1879,7 @@ var _iconSlotDefs = [
   { key: 'desktop_6', name:'HTML预览', type: 'desktop', slot: 6 },
   { key: 'desktop_7', name: '暮屿藏笺', type: 'desktop', slot: 7 },
   { key: 'desktop_8', name: '素页同栖', type: 'desktop', slot: 8 },
-  { key: 'desktop_9', name: '占位', type: 'desktop', slot: 9 },
+  { key: 'desktop_9', name: '工作区', type: 'desktop', slot: 9 },
   { key: 'dock_0', name: '设置', type: 'dock', slot: 0 },
   { key: 'dock_1', name: '美化', type: 'dock', slot: 1 },
   { key: 'dock_2', name: '世界书', type: 'dock', slot: 2 },
@@ -1898,7 +1900,7 @@ function getDefaultIconMarkup(key) {
     desktop_6: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8l-3 6 3 6"/><path d="M22 8l3 6-3 6"/><path d="M16 5l-4 18" opacity="0.5"/></svg>',
     desktop_7: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5h12a2 2 0 012 2v16l-8-4-8 4V7a2 2 0 012-2z"/><path d="M11 10h6" opacity="0.45"/><path d="M11 14h4" opacity="0.35"/></svg>',
     desktop_8: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5h7a3 3 0 013 3v15H9a3 3 0 00-3 2V5z"/><path d="M22 5h-6a3 3 0 00-3 3v15h6a3 3 0 013 2V5z" opacity="0.65"/><path d="M9 9h3"/><path d="M9 13h4" opacity="0.5"/><path d="M17 9h3" opacity="0.5"/><path d="M17 13h2" opacity="0.35"/></svg>',
-    desktop_9: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="9"/><circle cx="14" cy="14" r="4" opacity="0.4"/><line x1="14" y1="5" x2="14" y2="8" opacity="0.3"/><line x1="14" y1="20" x2="14" y2="23" opacity="0.3"/><line x1="5" y1="14" x2="8" y2="14" opacity="0.3"/><line x1="20" y1="14" x2="23" y2="14" opacity="0.3"/></svg>',
+    desktop_9: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="8" height="8" rx="2"/><rect x="16" y="4" width="8" height="8" rx="2" opacity="0.55"/><rect x="4" y="16" width="8" height="8" rx="2" opacity="0.55"/><path d="M20 16v8M16 20h8"/></svg>',
     dock_0: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="width:26px;height:26px"><circle cx="14" cy="14" r="4"/><circle cx="14" cy="14" r="9" opacity="0.3"/><line x1="14" y1="2" x2="14" y2="5"/><line x1="14" y1="23" x2="14" y2="26"/><line x1="2" y1="14" x2="5" y2="14"/><line x1="23" y1="14" x2="26" y2="14"/><line x1="5.5" y1="5.5" x2="7.5" y2="7.5"/><line x1="20.5" y1="20.5" x2="22.5" y2="22.5"/><line x1="22.5" y1="5.5" x2="20.5" y2="7.5"/><line x1="7.5" y1="20.5" x2="5.5" y2="22.5"/></svg>',
     dock_1: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="width:26px;height:26px"><circle cx="9" cy="9" r="4"/><circle cx="19" cy="8" r="3" opacity="0.5"/><circle cx="19" cy="19" r="2.5" opacity="0.4"/><circle cx="9" cy="19" r="3" opacity="0.5"/></svg>',
     dock_2: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px"><path d="M4 5h9v20H5a1 1 0 01-1-1V5z"/><path d="M13 5h11v19a1 1 0 01-1 1H13V5z"/><line x1="13" y1="5" x2="13" y2="25"/><line x1="7" y1="10" x2="10" y2="10" opacity="0.4"/><line x1="7" y1="13" x2="10" y2="13" opacity="0.4"/><line x1="16" y1="10" x2="21" y2="10" opacity="0.4"/><line x1="16" y1="13" x2="20" y2="13" opacity="0.4"/></svg>',

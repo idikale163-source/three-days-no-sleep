@@ -3559,6 +3559,7 @@ function updateMemoryDetailScopeLabel(ch) {
 // · 筛选模式：显示该类型的所有记忆条目
 // · 每个分类卡片显示：图标、名称、条目数、是否已连通
 function renderMemoryDetailList() {
+  if (window.cbyd21_VectorMemory && typeof _memoryDetailCharId !== "undefined" && _memoryDetailCharId) { cbyd21_VectorMemory.refreshDetailStatus(_memoryDetailCharId); }
   var list = document.getElementById('memoryDetailList');
   var empty = document.getElementById('memoryDetailEmpty');
   var memories = _getBranchMemories(_memoryCharId);

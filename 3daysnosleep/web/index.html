@@ -2848,6 +2848,11 @@ html.light-mode .activation-device-code .code{
      ===== -->
 <div id="desktop">
   <div class="desktop-wallpaper"></div>
+  <div class="ws-desktop-edit-bar" id="wsDesktopEditBar">
+    <span>整理桌面 · 拖动图标移动</span>
+    <button type="button" class="ws-edit-bar-btn" onclick="cbyd21_Workspace.resetDesktopLayout()">重置</button>
+    <button type="button" class="ws-edit-bar-btn primary" onclick="cbyd21_Workspace.exitDesktopEditMode()">完成</button>
+  </div>
   <div class="desktop-pages" id="desktopPages">
     <div class="desktop-page">
 
@@ -2919,7 +2924,7 @@ html.light-mode .activation-device-code .code{
         <!-- 应用8: 素页同栖 --><div class="desktop-icon" data-slot="8" onclick="window.cbyd21_Reading?cbyd21_Reading.openApp():showToast('素页同栖模块正在加载，请刷新页面')"><div class="desktop-icon-img"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5h7a3 3 0 013 3v15H9a3 3 0 00-3 2V5z"/><path d="M22 5h-6a3 3 0 00-3 3v15h6a3 3 0 013 2V5z" opacity="0.65"/><path d="M9 9h3"/><path d="M9 13h4" opacity="0.5"/><path d="M17 9h3" opacity="0.5"/><path d="M17 13h2" opacity="0.35"/></svg></div><div class="desktop-icon-label">素页同栖</div></div>
       </div>
       <div class="app-row">
-        <!-- 应用9: 占位七 --><div class="desktop-icon" data-slot="9" onclick="showToast('功能开发中…')"><div class="desktop-icon-img"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="9"/><circle cx="14" cy="14" r="4" opacity="0.4"/><line x1="14" y1="5" x2="14" y2="8" opacity="0.3"/><line x1="14" y1="20" x2="14" y2="23" opacity="0.3"/><line x1="5" y1="14" x2="8" y2="14" opacity="0.3"/><line x1="20" y1="14" x2="23" y2="14" opacity="0.3"/></svg></div><div class="desktop-icon-label">占位</div></div>
+        <!-- 应用9: 工作区 --><div class="desktop-icon" data-slot="9" onclick="cbyd21_Workspace.openApp()"><div class="desktop-icon-img"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="8" height="8" rx="2"/><rect x="16" y="4" width="8" height="8" rx="2" opacity="0.55"/><rect x="4" y="16" width="8" height="8" rx="2" opacity="0.55"/><path d="M20 16v8M16 20h8"/></svg></div><div class="desktop-icon-label">工作区</div></div>
       </div>
       </div>
       <div class="vinyl-zone">
@@ -2932,7 +2937,7 @@ html.light-mode .activation-device-code .code{
     <!-- 第二页：空白页 -->
     <div class="desktop-page">
       <div class="desktop-page-inner" id="desktopPage2">
-        <!-- 第二页内容区（当前为空，只显示壁纸） -->
+        <div class="desktop-page2-grid" id="desktopPage2Grid"></div>
       </div>
     </div>
   </div>
@@ -3253,6 +3258,61 @@ html.light-mode .activation-device-code .code{
         </div>
         <div class="form-hint">只影响记忆总结。0=更稳定克制 · 1=默认 · 2=更发散</div>
       </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title"><span class="icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="4" cy="4" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="8" cy="12" r="2"/><line x1="5.6" y1="5.2" x2="7.2" y2="10.2"/><line x1="10.4" y1="5.2" x2="8.8" y2="10.2"/><line x1="6" y1="4" x2="10" y2="4" opacity="0.45"/></svg></span> 向量记忆（本地 IndexedDB + Embedding API）</div>
+      <div class="toggle-row">
+        <span class="toggle-label">启用向量语义召回</span>
+        <div style="display:flex;align-items:center">
+          <label class="toggle-switch"><input type="checkbox" id="vecMemEnabled" onchange="if(window.cbyd21_VectorMemory)cbyd21_VectorMemory.saveSettingsFromForm(false)"><span class="toggle-slider"></span></label>
+          <span class="toggle-status" id="vecMemStatus">关闭</span>
+        </div>
+      </div>
+      <div class="form-hint" style="margin-bottom:10px">开启后，记忆总结会自动向量化并存在本机 IndexedDB；对话时只召回最相关的 Top-K 历史记忆 + 最新连续记忆，大幅省 Token 且支持超长剧情。</div>
+      <div class="form-group"><label class="form-label">Embedding API Base URL</label><input class="form-input" id="vecApiUrl" placeholder="留空默认跟随主 API（如 https://api.siliconflow.cn/v1）" onchange="if(window.cbyd21_VectorMemory)cbyd21_VectorMemory.saveSettingsFromForm(true)"></div>
+      <div class="form-group"><label class="form-label">Embedding API Key</label><input class="form-input" id="vecApiKey" type="password" placeholder="留空默认跟随主 API Key" onchange="if(window.cbyd21_VectorMemory)cbyd21_VectorMemory.saveSettingsFromForm(true)"></div>
+      <div class="form-group">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <label class="form-label" style="margin:0">Embedding 模型</label>
+          <button class="btn-sm" id="vecFetchModelsBtn" type="button" onclick="if(window.cbyd21_VectorMemory)cbyd21_VectorMemory.fetchModels()">拉取模型</button>
+        </div>
+        <input class="form-input" id="vecApiModel" placeholder="如 text-embedding-3-small 或 BAAI/bge-m3" onchange="if(window.cbyd21_VectorMemory)cbyd21_VectorMemory.saveSettingsFromForm(true)">
+        <div id="vecModelSelectWrap" style="display:none;margin-top:6px">
+          <select class="form-input" id="vecModelSelect" onchange="document.getElementById('vecApiModel').value=this.value;if(window.cbyd21_VectorMemory)cbyd21_VectorMemory.saveSettingsFromForm(false)"></select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:10px">
+        <label class="form-label">Top-K 语义召回条数</label>
+        <div style="display:flex;align-items:center;gap:10px">
+          <input type="range" id="vecTopK" min="1" max="20" step="1" value="6" oninput="document.getElementById('vecTopKLabel').textContent=this.value+' 条'" onchange="if(window.cbyd21_VectorMemory)cbyd21_VectorMemory.saveSettingsFromForm(true)" style="flex:1;accent-color:var(--accent)">
+          <span id="vecTopKLabel" style="font-size:12px;color:var(--text-secondary);min-width:40px;text-align:right">6 条</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">保底保留最新连续记忆</label>
+        <div style="display:flex;align-items:center;gap:10px">
+          <input type="range" id="vecKeepRecent" min="0" max="10" step="1" value="3" oninput="document.getElementById('vecKeepRecentLabel').textContent=this.value+' 条'" onchange="if(window.cbyd21_VectorMemory)cbyd21_VectorMemory.saveSettingsFromForm(true)" style="flex:1;accent-color:var(--accent)">
+          <span id="vecKeepRecentLabel" style="font-size:12px;color:var(--text-secondary);min-width:40px;text-align:right">3 条</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">最低相似度阈值</label>
+        <div style="display:flex;align-items:center;gap:10px">
+          <input type="range" id="vecMinScore" min="0" max="0.85" step="0.05" value="0.25" oninput="document.getElementById('vecMinScoreLabel').textContent=Number(this.value).toFixed(2)" onchange="if(window.cbyd21_VectorMemory)cbyd21_VectorMemory.saveSettingsFromForm(true)" style="flex:1;accent-color:var(--accent)">
+          <span id="vecMinScoreLabel" style="font-size:12px;color:var(--text-secondary);min-width:40px;text-align:right">0.25</span>
+        </div>
+      </div>
+      <div class="toggle-row" style="margin-top:6px">
+        <span class="toggle-label" style="font-size:12px">自动向量化新总结/编辑的记忆</span>
+        <label class="toggle-switch toggle-sm"><input type="checkbox" id="vecAutoIndex" checked onchange="if(window.cbyd21_VectorMemory)cbyd21_VectorMemory.saveSettingsFromForm(true)"><span class="toggle-slider"></span></label>
+      </div>
+      <div id="vecCacheStats" class="form-hint" style="margin-top:6px">本地 IndexedDB 向量统计读取中...</div>
+      <div id="vecConnStatus" class="form-hint" style="margin-top:4px"></div>
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn-sm" type="button" onclick="if(window.cbyd21_VectorMemory)cbyd21_VectorMemory.testConnection()" style="flex:1">测试向量连接</button>
+        <button class="btn-sm primary" id="vecIndexAllBtn" type="button" onclick="if(window.cbyd21_VectorMemory)cbyd21_VectorMemory.indexAllMemories()" style="flex:1">一键向量化全部现有记忆</button>
+      </div>
+      <button class="btn-sm danger" type="button" onclick="if(window.cbyd21_VectorMemory)cbyd21_VectorMemory.clearCache()" style="width:100%;margin-top:6px">清空本地向量缓存</button>
     </div>
     <div class="settings-section">
       <div class="settings-section-title"><span class="icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><ellipse cx="8" cy="8" rx="7" ry="4.5"/><circle cx="8" cy="8" r="2"/><circle cx="8" cy="8" r="0.8" fill="currentColor"/></svg></span> AI 识图</div>
@@ -3770,6 +3830,18 @@ html.light-mode .activation-device-code .code{
       </div>
       <!-- 排序提示 -->
       <div style="background:rgba(124,111,155,0.08);border:1px solid rgba(124,111,155,0.15);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:11px;color:var(--text-muted);line-height:1.6">💡 记忆会按剧情发生时间自动排列（最旧在上、最新在下），AI从上往下读取。<br>后补总结的通话、线下记录也会尽量按它们原本在线上时间线里的位置归位。<br>自动总结默认关闭，需在上方分别开启各模块的自动总结开关。通话会在挂断后总结；线上、群聊、线下会按你设置的轮数触发总结。</div>
+      <!-- 向量索引与语义检索测试 -->
+      <div style="background:var(--bg-tertiary);border:1px solid var(--border-soft);border-radius:10px;padding:10px 12px;margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <span id="memDetailVectorStatus" style="font-size:11px;color:var(--text-secondary)">向量记忆状态读取中...</span>
+          <button class="btn-sm" id="memDetailVecIndexBtn" type="button" onclick="if(window.cbyd21_VectorMemory)cbyd21_VectorMemory.indexCurrentCharFromDetail()">⚡ 建向量索引</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <input class="form-input" id="memDetailVecQuery" placeholder="输入关键词测试语义召回（例：上次去海边发生了什么）" style="flex:1;padding:6px 10px;font-size:12px">
+          <button class="btn-sm" type="button" onclick="if(window.cbyd21_VectorMemory)cbyd21_VectorMemory.testSearchFromDetail()">检索测试</button>
+        </div>
+        <div id="memDetailVecResults" style="display:none;margin-top:8px"></div>
+      </div>
       <!-- 条目列表 -->
       <div id="memoryDetailList"></div>
       <div id="memoryDetailEmpty" style="text-align:center;padding:30px 0;color:var(--text-muted);font-size:12px">还没有记忆条目</div>
@@ -6498,6 +6570,148 @@ html.light-mode .activation-device-code .code{
 </div>
 
 <!-- ===== cbyd21_HtmlPreview — HTML预览器 ===== -->
+<!-- ===== APP: WORKSPACE — 工作区（AI做应用 + 桌面安装 + 主聊天联动） ===== -->
+<div class="app-view" id="workspaceApp">
+  <div class="ws-header">
+    <div class="ws-header-left">
+      <button type="button" class="ws-back-btn" onclick="cbyd21_Workspace.closeApp()" title="返回桌面">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="ws-title-wrap">
+        <div class="ws-title">工作区</div>
+        <div class="ws-subtitle">读取小手机配置 · AI 做应用 · 联动主聊天</div>
+      </div>
+    </div>
+    <div class="ws-header-actions">
+      <button type="button" class="ws-pill-btn" onclick="cbyd21_Workspace.startDesktopArrangeFromStudio()">整理桌面</button>
+      <button type="button" class="ws-pill-btn primary" onclick="cbyd21_Workspace.installCurrentApp()">安装到桌面</button>
+    </div>
+  </div>
+
+  <div class="ws-tabs">
+    <button type="button" class="ws-tab active" data-tab="build" onclick="cbyd21_Workspace.switchTab('build')">AI 做应用</button>
+    <button type="button" class="ws-tab" data-tab="code" onclick="cbyd21_Workspace.switchTab('code')">预览与源码</button>
+    <button type="button" class="ws-tab" data-tab="installed" onclick="cbyd21_Workspace.switchTab('installed')">已装应用</button>
+  </div>
+
+  <div class="ws-body">
+    <!-- Tab 1: AI 做应用 -->
+    <div class="ws-pane active" data-pane="build">
+      <div class="ws-card">
+        <div class="ws-card-title">
+          <span>📱 已读取当前小手机配置</span>
+          <button type="button" class="ws-pill-btn" onclick="cbyd21_Workspace.refreshSnapshotUI()">刷新</button>
+        </div>
+        <div class="ws-snapshot-grid" id="wsSnapshotGrid"></div>
+        <div class="ws-row">
+          <div class="ws-col">
+            <label class="ws-label">默认联动主聊天角色</label>
+            <select class="ws-select" id="wsDefaultCharSelect" onchange="cbyd21_Workspace.refreshSnapshotUI()"></select>
+          </div>
+          <div class="ws-col" style="max-width:116px">
+            <label class="ws-label">安装到桌面</label>
+            <select class="ws-select" id="wsInstallPage">
+              <option value="1">第 2 页</option>
+              <option value="0">第 1 页</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="ws-card">
+        <div class="ws-card-title">
+          <span>⚡ 联动主聊天模板（一键加载 / 二次魔改）</span>
+          <span class="ws-badge">PhoneBridge</span>
+        </div>
+        <div class="ws-tpl-grid" id="wsTplGrid"></div>
+      </div>
+
+      <div class="ws-card">
+        <div class="ws-card-title">
+          <span>✨ 描述你想做的 App</span>
+          <button type="button" class="ws-pill-btn" onclick="cbyd21_Workspace.newBlankApp()">新建空白</button>
+        </div>
+        <textarea class="ws-textarea" id="wsAiPrompt" placeholder="例如：做一个和当前角色一起打卡早睡的App，打卡后自动把今天的状态发到主聊天让TA夸我或催我睡觉…" oninput="cbyd21_Workspace._saveDraft()"></textarea>
+        <div class="ws-check-row">
+          <label><input type="checkbox" id="wsIncludeConfigCheck" checked> 自动注入当前小手机主题与角色配置</label>
+          <label><input type="checkbox" id="wsUseSubApiCheck"> 优先用副 API</label>
+        </div>
+        <div class="ws-btn-row">
+          <button type="button" class="ws-btn primary" id="wsAiGenBtn" onclick="cbyd21_Workspace.generateWithAI(false)">✨ AI 生成 App</button>
+          <button type="button" class="ws-btn" id="wsAiModBtn" onclick="cbyd21_Workspace.generateWithAI(true)">🛠️ AI 修改当前 App</button>
+        </div>
+      </div>
+
+      <div class="ws-card">
+        <div class="ws-card-title"><span>🎨 桌面图标与名称</span></div>
+        <div class="ws-row">
+          <div class="ws-icon-preview-box" id="wsIconPreview">🧩</div>
+          <div class="ws-col">
+            <input class="ws-input" id="wsAppName" placeholder="应用名称（如：心动倒数日）" oninput="cbyd21_Workspace._saveDraft()">
+            <div class="ws-row" style="margin-top:4px">
+              <input class="ws-input" id="wsAppIcon" value="🧩" placeholder="Emoji 或图片 URL" oninput="cbyd21_Workspace.updateIconPreview();cbyd21_Workspace._saveDraft()">
+              <label class="ws-pill-btn" style="cursor:pointer;display:inline-flex;align-items:center">传图<input type="file" accept="image/*" style="display:none" onchange="cbyd21_Workspace.handleIconUpload(event)"></label>
+            </div>
+          </div>
+        </div>
+        <div class="ws-btn-row">
+          <button type="button" class="ws-btn" onclick="cbyd21_Workspace.switchTab('code')">👀 实时预览</button>
+          <button type="button" class="ws-btn primary" onclick="cbyd21_Workspace.installCurrentApp()">📲 安装 / 更新到桌面</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: 预览与源码 -->
+    <div class="ws-pane" data-pane="code">
+      <div class="ws-card">
+        <div class="ws-card-title">
+          <span>📲 实时互动预览（已接通主聊天桥接）</span>
+          <button type="button" class="ws-pill-btn" onclick="cbyd21_Workspace.renderPreview()">刷新预览</button>
+        </div>
+        <div class="ws-preview-shell">
+          <iframe id="wsPreviewFrame" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+        </div>
+      </div>
+      <div class="ws-card">
+        <div class="ws-card-title">
+          <span>💻 应用源码（HTML / CSS / JS）</span>
+          <span class="ws-badge">支持 PhoneBridge SDK</span>
+        </div>
+        <textarea class="ws-textarea ws-code-area" id="wsCodeInput" placeholder="在此编写或由 AI 生成单文件 HTML 应用代码…" oninput="cbyd21_Workspace._saveDraft()"></textarea>
+        <div class="ws-btn-row">
+          <button type="button" class="ws-btn" onclick="cbyd21_Workspace.renderPreview()">刷新预览</button>
+          <button type="button" class="ws-btn primary" onclick="cbyd21_Workspace.installCurrentApp()">📲 安装 / 更新到桌面</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: 已装应用 -->
+    <div class="ws-pane" data-pane="installed">
+      <div class="ws-card">
+        <div class="ws-card-title">
+          <span>📦 已安装到桌面的应用</span>
+          <button type="button" class="ws-pill-btn" onclick="cbyd21_Workspace.startDesktopArrangeFromStudio()">长按/整理桌面</button>
+        </div>
+        <div class="ws-installed-list" id="wsInstalledList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP: WORKSPACE RUNNER — 运行已安装的自定义应用 ===== -->
+<div class="app-view" id="workspaceRunnerApp">
+  <div class="ws-runner-bar">
+    <button type="button" class="ws-back-btn" onclick="cbyd21_Workspace.closeRunner()" title="返回桌面">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="ws-runner-title" id="wsRunnerTitle">自定义应用</div>
+    <select class="ws-runner-char-select" id="wsRunnerCharSelect" onchange="cbyd21_Workspace.onRunnerCharChange()" title="切换联动主聊天角色"></select>
+    <button type="button" class="ws-pill-btn" onclick="cbyd21_Workspace.openMainChat()" title="前往主聊天">💬 主聊天</button>
+    <button type="button" class="ws-pill-btn" onclick="cbyd21_Workspace.editRunningApp()" title="在工作区编辑">编辑</button>
+  </div>
+  <iframe class="ws-runner-frame" id="wsRunnerFrame" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+</div>
+
 <div class="app-view" id="htmlPreviewApp" style="z-index:55">
   <div class="app-header">
     <button class="app-back-btn" onclick="cbyd21_HtmlPreview.closeApp()">
@@ -6689,6 +6903,7 @@ html.light-mode .activation-device-code .code{
 <link rel="stylesheet" href="css/moments.css">
 
 <link rel="stylesheet" href="css/htmlPreview.css">
+<link rel="stylesheet" href="css/workspace.css">
 
 <link rel="stylesheet" href="css/group.css">
 
@@ -9888,6 +10103,15 @@ function closeCurrentApp(fromPopstate) {
     return;
   }
 
+  if (currentAppId === 'workspaceApp' && typeof cbyd21_Workspace !== 'undefined') {
+    cbyd21_Workspace.closeApp(fromPopstate);
+    return;
+  }
+  if (currentAppId === 'workspaceRunnerApp' && typeof cbyd21_Workspace !== 'undefined') {
+    cbyd21_Workspace.closeRunner(fromPopstate);
+    return;
+  }
+
   // simulatorApp 特殊收尾
   if (currentAppId === 'simulatorApp') {
     try{
@@ -11459,7 +11683,7 @@ async function deletePreset() { const i=document.getElementById('presetSelect').
 // fillSettingsForm() → 用 apiConfig 填充设置页表单
 // saveSettings()     → 从表单读取并保存到 apiConfig + localStorage
 function fillSettingsForm() { if(apiConfig.url)
-document.getElementById('apiUrl').value=apiConfig.url; if(apiConfig.key)document.getElementById('apiKey').value=apiConfig.key; if(apiConfig.model)document.getElementById('modelSelect').innerHTML=`<option value="${apiConfig.model}" selected>${apiConfig.model}</option>`; if(apiConfig.subUrl)document.getElementById('subApiUrl').value=apiConfig.subUrl;if(apiConfig.subKey)document.getElementById('subApiKey').value=apiConfig.subKey;if(apiConfig.subModel)document.getElementById('subApiModel').value=apiConfig.subModel;var _tv=apiConfig.temperature!==undefined?apiConfig.temperature:1;document.getElementById('apiTemperature').value=_tv;document.getElementById('apiTempLabel').textContent=_tv;var _stv=apiConfig.subTemperature!==undefined?apiConfig.subTemperature:1;var _stEl=document.getElementById('subApiTemperature');var _stLab=document.getElementById('subApiTempLabel');if(_stEl)_stEl.value=_stv;if(_stLab)_stLab.textContent=_stv;var _verEl=document.getElementById('appVersionLabel');if(_verEl)_verEl.textContent=typeof CBYD21_APP_VERSION!=='undefined'?CBYD21_APP_VERSION:'未知'; }
+document.getElementById('apiUrl').value=apiConfig.url; if(apiConfig.key)document.getElementById('apiKey').value=apiConfig.key; if(apiConfig.model)document.getElementById('modelSelect').innerHTML=`<option value="${apiConfig.model}" selected>${apiConfig.model}</option>`; if(apiConfig.subUrl)document.getElementById('subApiUrl').value=apiConfig.subUrl;if(apiConfig.subKey)document.getElementById('subApiKey').value=apiConfig.subKey;if(apiConfig.subModel)document.getElementById('subApiModel').value=apiConfig.subModel;var _tv=apiConfig.temperature!==undefined?apiConfig.temperature:1;document.getElementById('apiTemperature').value=_tv;document.getElementById('apiTempLabel').textContent=_tv;var _stv=apiConfig.subTemperature!==undefined?apiConfig.subTemperature:1;var _stEl=document.getElementById('subApiTemperature');var _stLab=document.getElementById('subApiTempLabel');if(_stEl)_stEl.value=_stv;if(_stLab)_stLab.textContent=_stv;var _verEl=document.getElementById('appVersionLabel');if(_verEl)_verEl.textContent=typeof CBYD21_APP_VERSION!=='undefined'?CBYD21_APP_VERSION:'未知'; if(window.cbyd21_VectorMemory)cbyd21_VectorMemory.fillSettingsForm(); }
 function saveSettings() {
   var mainTemp = parseFloat(document.getElementById('apiTemperature').value);
   if(isNaN(mainTemp))mainTemp = 1;
@@ -11492,6 +11716,7 @@ function saveSettings() {
     }
   }
 
+  if(window.cbyd21_VectorMemory)cbyd21_VectorMemory.saveSettingsFromForm(true);
   showToast('设置已保存');
 }
 
@@ -17966,11 +18191,23 @@ if(ch&&ch.id!==DEFAULT_CHAR_ID){
 
   // 心声已改为独立生成（点击头像手动触发），不再注入提示词
 
-  // 注入记忆（按记忆连通范围过滤）
-  const memories = ch ? getFilteredMemories(ch.id, 'online') : [];
+  // 注入记忆（按记忆连通范围过滤，开启向量记忆时自动按当前语境做本地向量 Top-K 召回）
+  let memories = ch ? getFilteredMemories(ch.id, 'online') : [];
+  let _vecRecalledInfo = null;
+  if (ch && memories.length > 0 && window.cbyd21_VectorMemory) {
+    const _vecQuery = cbyd21_VectorMemory.extractQueryFromChat(chat);
+    const _vecRes = await cbyd21_VectorMemory.selectMemoriesForPrompt(ch.id, 'online', _vecQuery, memories);
+    if (_vecRes && Array.isArray(_vecRes.memories)) {
+      memories = _vecRes.memories;
+      _vecRecalledInfo = _vecRes;
+    }
+  }
   if (memories.length > 0) {
     const memText = memories.map(m => m.content).join('\n\n');
-    sp.push('[Character Memory]\n以下是之前对话中总结的关键记忆，请在回复时参考这些信息保持一致性：\n' + memText);
+    const memHeader = (_vecRecalledInfo && _vecRecalledInfo.usedVector)
+      ? '[Character Memory — 向量语义召回 ' + _vecRecalledInfo.recalledCount + ' 条 + 近期连续 ' + _vecRecalledInfo.recentCount + ' 条]\n以下是根据当前对话语义检索出的关键历史记忆与近期记忆，请在回复时自然参考：\n'
+      : '[Character Memory]\n以下是之前对话中总结的关键记忆，请在回复时参考这些信息保持一致性：\n';
+    sp.push(memHeader + memText);
   }
 
   // 注入当前分支下角色自己的朋友圈记录。
@@ -30071,6 +30308,7 @@ document.addEventListener('visibilitychange', function() {
 <script src="js/call.js"></script>
 
 <script src="js/memory.js"></script>
+<script src="js/vectorMemory.js"></script>
 
 <script src="js/moments.js"></script>
 
@@ -30087,6 +30325,7 @@ document.addEventListener('visibilitychange', function() {
 <script src="js/match.js"></script>
 
 <script src="js/htmlPreview.js"></script>
+<script src="js/workspace.js"></script>
 
 <script src="js/group.js"></script>
 

@@ -1,0 +1,619 @@
+/* ===== Workspace Studio & Draggable Desktop Icons ===== */
+
+/* Desktop Page 2 App Grid */
+#desktopPage2 {
+  justify-content: flex-start !important;
+  padding-top: 26px !important;
+}
+.desktop-page2-grid {
+  width: 100%;
+  max-width: 360px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 4px;
+  justify-items: center;
+  align-content: start;
+  min-height: 220px;
+  padding: 6px 4px 20px;
+}
+.desktop-page2-empty {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 140px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.22);
+  border-radius: 18px;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 12px;
+  text-align: center;
+  padding: 16px;
+  backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.14);
+}
+html.light-mode .desktop-page2-empty {
+  border-color: rgba(0, 0, 0, 0.16);
+  color: rgba(0, 0, 0, 0.55);
+  background: rgba(255, 255, 255, 0.35);
+}
+body.desktop-edit-mode .desktop-page2-empty.show-when-empty {
+  display: flex;
+}
+
+/* Desktop Edit Bar */
+.ws-desktop-edit-bar {
+  position: absolute;
+  top: max(12px, calc(env(safe-area-inset-top, 0px) + 10px));
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(20, 20, 26, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #fff;
+  font-size: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  white-space: nowrap;
+}
+html.light-mode .ws-desktop-edit-bar {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(0, 0, 0, 0.1);
+  color: #1a1a1f;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+body.desktop-edit-mode .ws-desktop-edit-bar {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+.ws-edit-bar-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.14);
+  color: inherit;
+}
+html.light-mode .ws-edit-bar-btn {
+  background: rgba(0, 0, 0, 0.07);
+}
+.ws-edit-bar-btn.primary {
+  background: var(--accent, #7c8cff);
+  color: #fff;
+}
+
+/* Desktop Icon Edit / Drag States */
+.desktop-icon {
+  position: relative;
+}
+@keyframes wsIconWiggle {
+  0%, 100% { transform: rotate(-1.6deg); }
+  50% { transform: rotate(1.6deg); }
+}
+body.desktop-edit-mode .desktop-icon {
+  animation: wsIconWiggle 0.28s ease-in-out infinite;
+  touch-action: none;
+}
+body.desktop-edit-mode .desktop-icon:nth-child(2n) {
+  animation-delay: 0.09s;
+}
+.desktop-icon.ws-dragging-source {
+  opacity: 0.28 !important;
+  animation: none !important;
+  transform: scale(0.92);
+}
+.desktop-icon.ws-drop-target .desktop-icon-img {
+  outline: 2px solid var(--accent, #7c8cff);
+  outline-offset: 2px;
+  transform: scale(1.06);
+}
+.desktop-page2-grid.ws-drop-target-zone {
+  outline: 2px dashed var(--accent, #7c8cff);
+  outline-offset: 4px;
+  border-radius: 18px;
+}
+
+/* Custom App Uninstall Badge */
+.ws-icon-del-btn {
+  position: absolute;
+  top: 0;
+  left: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(230, 68, 68, 0.94);
+  color: #fff;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 6;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+body.desktop-edit-mode .desktop-icon[data-custom-app] .ws-icon-del-btn {
+  display: flex;
+}
+
+/* Floating Drag Ghost */
+.ws-drag-ghost {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  width: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  transform: translate(-50%, -55%) scale(1.12);
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.35));
+  transition: transform 0.08s ease;
+}
+.ws-drag-ghost .ws-icon-del-btn {
+  display: none !important;
+}
+
+/* ===== Workspace Studio App (#workspaceApp) ===== */
+#workspaceApp {
+  z-index: 56;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-primary, #0f1016);
+  color: var(--text-primary, #f2f2f6);
+}
+.ws-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(12px, calc(env(safe-area-inset-top, 0px) + 10px)) 14px 10px;
+  border-bottom: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.03));
+  gap: 8px;
+  flex-shrink: 0;
+}
+.ws-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ws-back-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.1));
+  background: var(--bg-tertiary, rgba(255, 255, 255, 0.06));
+  color: var(--text-primary, inherit);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.ws-title-wrap {
+  min-width: 0;
+}
+.ws-title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.ws-subtitle {
+  font-size: 11px;
+  color: var(--text-muted, #8d8fa3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ws-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ws-pill-btn {
+  border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.12));
+  background: var(--bg-tertiary, rgba(255, 255, 255, 0.06));
+  color: var(--text-primary, inherit);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ws-pill-btn.primary {
+  background: var(--accent, #7c8cff);
+  border-color: transparent;
+  color: #fff;
+}
+
+/* Studio Tabs */
+.ws-tabs {
+  display: flex;
+  padding: 8px 14px 0;
+  gap: 6px;
+  border-bottom: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+  flex-shrink: 0;
+}
+.ws-tab {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--text-muted, #8d8fa3);
+  padding: 8px 6px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+.ws-tab.active {
+  color: var(--text-primary, #fff);
+  border-bottom-color: var(--accent, #7c8cff);
+}
+
+/* Studio Body & Panes */
+.ws-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px 28px;
+  -webkit-overflow-scrolling: touch;
+}
+.ws-pane {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+.ws-pane.active {
+  display: flex;
+}
+
+/* Cards */
+.ws-card {
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ws-card-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ws-badge {
+  font-size: 10.5px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-tertiary, rgba(255, 255, 255, 0.08));
+  color: var(--text-secondary, #b5b7c8);
+}
+
+/* Snapshot Chips */
+.ws-snapshot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.ws-snap-item {
+  background: var(--bg-tertiary, rgba(255, 255, 255, 0.05));
+  border-radius: 10px;
+  padding: 7px 9px;
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ws-snap-label {
+  color: var(--text-muted, #8d8fa3);
+  font-size: 10px;
+}
+.ws-snap-val {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Template Chips */
+.ws-tpl-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.ws-tpl-card {
+  border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.1));
+  background: var(--bg-tertiary, rgba(255, 255, 255, 0.04));
+  border-radius: 12px;
+  padding: 9px 10px;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: transform 0.12s, border-color 0.15s;
+}
+.ws-tpl-card:active {
+  transform: scale(0.97);
+}
+.ws-tpl-card:hover {
+  border-color: var(--accent, #7c8cff);
+}
+.ws-tpl-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.ws-tpl-desc {
+  font-size: 10.5px;
+  color: var(--text-muted, #8d8fa3);
+  line-height: 1.35;
+}
+
+/* Form Rows */
+.ws-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.ws-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ws-label {
+  font-size: 11px;
+  color: var(--text-muted, #8d8fa3);
+}
+.ws-input, .ws-select, .ws-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 10px;
+  border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.12));
+  background: var(--bg-primary, rgba(0, 0, 0, 0.22));
+  color: var(--text-primary, inherit);
+  padding: 8px 10px;
+  font-size: 12.5px;
+  font-family: inherit;
+}
+.ws-textarea {
+  resize: vertical;
+  min-height: 74px;
+  line-height: 1.5;
+}
+.ws-code-area {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  min-height: 220px;
+  line-height: 1.45;
+  tab-size: 2;
+}
+.ws-check-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--text-secondary, #b5b7c8);
+}
+.ws-check-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+/* Icon Preview & Picker */
+.ws-icon-preview-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.14));
+  background: var(--bg-tertiary, rgba(255, 255, 255, 0.08));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.ws-icon-preview-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Action Buttons */
+.ws-btn-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ws-btn {
+  flex: 1;
+  min-width: 90px;
+  border-radius: 11px;
+  border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.12));
+  background: var(--bg-tertiary, rgba(255, 255, 255, 0.08));
+  color: var(--text-primary, inherit);
+  padding: 9px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.ws-btn.primary {
+  background: var(--accent, #7c8cff);
+  border-color: transparent;
+  color: #fff;
+}
+.ws-btn.danger {
+  color: #ff6b6b;
+  border-color: rgba(255, 107, 107, 0.3);
+}
+.ws-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Live Preview Frame */
+.ws-preview-shell {
+  width: 100%;
+  height: 360px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.12));
+  background: var(--bg-primary, #0f1016);
+  position: relative;
+}
+.ws-preview-shell iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+/* Installed Apps List */
+.ws-installed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ws-app-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 13px;
+  background: var(--bg-tertiary, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+}
+.ws-app-item-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.08));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.ws-app-item-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ws-app-item-meta {
+  flex: 1;
+  min-width: 0;
+}
+.ws-app-item-name {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ws-app-item-sub {
+  font-size: 11px;
+  color: var(--text-muted, #8d8fa3);
+  margin-top: 2px;
+}
+.ws-app-item-ops {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.ws-mini-btn {
+  border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.12));
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.06));
+  color: var(--text-primary, inherit);
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.ws-mini-btn.primary {
+  background: var(--accent, #7c8cff);
+  border-color: transparent;
+  color: #fff;
+}
+.ws-mini-btn.danger {
+  color: #ff6b6b;
+}
+
+/* ===== Custom App Fullscreen Runner (#workspaceRunnerApp) ===== */
+#workspaceRunnerApp {
+  z-index: 57;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-primary, #0f1016);
+  color: var(--text-primary, #f2f2f6);
+}
+.ws-runner-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(10px, calc(env(safe-area-inset-top, 0px) + 8px)) 12px 8px;
+  border-bottom: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.04));
+  gap: 8px;
+  flex-shrink: 0;
+}
+.ws-runner-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+}
+.ws-runner-char-select {
+  max-width: 110px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.14));
+  background: var(--bg-tertiary, rgba(255, 255, 255, 0.08));
+  color: var(--text-primary, inherit);
+  padding: 4px 8px;
+  font-size: 11px;
+}
+.ws-runner-frame {
+  flex: 1;
+  width: 100%;
+  border: none;
+  display: block;
+  background: var(--bg-primary, #0f1016);
+}
